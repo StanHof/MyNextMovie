@@ -30,6 +30,10 @@ TMDB_API_KEY =
 SUPABASE_URL =
 SUPABASE_ANON_KEY =
 
+// Lab 7, path B: address of llama-server. Empty means path A (the function in Supabase).
+// Set it in Secrets.xcconfig, see Secrets.xcconfig.example.
+LOCAL_MODEL_URL =
+
 #include? "Secrets.xcconfig"
 
 // Lab 6: iOS shows this question before the app may read the location.

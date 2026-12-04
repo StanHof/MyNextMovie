@@ -110,7 +110,13 @@ struct AppTabs: View {
 
     private var search: some View {
         let viewModel = SearchViewModel(searchMovies: searchTMDBMovies)
-        return SearchView(viewModel: viewModel, loadDetails: loadDetails)
+        let wishViewModel = WishSearchViewModel(
+            parseWish: chosenWishParser(),
+            searchByFilters: searchTMDBMoviesByFilters,
+            searchByText: searchTMDBMovies)
+        return SearchView(
+            viewModel: viewModel,
+            wishViewModel: wishViewModel, loadDetails: loadDetails)
     }
 
     /// Saved movies the account does not have yet plus removals it does not know yet.

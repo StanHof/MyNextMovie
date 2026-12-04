@@ -7,6 +7,7 @@ import Foundation
 private let infoPlistKeyTMDBAPIKey = "TMDBAPIKey"
 private let infoPlistKeySupabaseURL = "SupabaseURL"
 private let infoPlistKeySupabaseAnonKey = "SupabaseAnonKey"
+private let infoPlistKeyLocalModelURL = "LocalModelURL"
 
 func tmdbAPIKey() -> String {
     return infoPlistValue(forKey: infoPlistKeyTMDBAPIKey)
@@ -18,6 +19,11 @@ func supabaseURL() -> String {
 
 func supabaseAnonKey() -> String {
     return infoPlistValue(forKey: infoPlistKeySupabaseAnonKey)
+}
+
+/// Address of llama-server on this Mac, "" when the app uses the function in Supabase.
+func localModelURL() -> String {
+    return infoPlistValue(forKey: infoPlistKeyLocalModelURL)
 }
 
 private func infoPlistValue(forKey infoPlistKey: String) -> String {

@@ -47,6 +47,49 @@ nonisolated struct CloudSavedMovie: Codable, Equatable {
     }
 }
 
+// MARK: - Function movie-filters
+
+let supabaseFunctionMovieFilters = "movie-filters"
+
+/// The body sent to the function.
+nonisolated struct MovieWishRequest: Encodable {
+    let wish: String
+}
+
+/// The answer of a function that failed: `{"message": "..."}`.
+private nonisolated struct FunctionErrorAnswer: Decodable {
+    let message: String
+}
+
+/// A `MovieWishParser` that asks the `movie-filters` function. The function keeps the
+/// OpenRouter key, answers only signed in users and refuses after the daily limit.
+func parseWishWithAI(_ wish: String) async throws
+    -> MovieFilters
+{
+    let client = try requireSupabaseClient()
+    let options = FunctionInvokeOptions(
+        body: MovieWishRequest(wish: wish))
+    do {
+        return try await client.functions.invoke(
+            supabaseFunctionMovieFilters, options: options)
+    } catch FunctionsError.httpError(let status, let data) {
+        throw SupabaseError(
+            message: functionErrorMessage(
+                statusCode: status, data: data))
+    }
+}
+
+/// The `message` of the answer of a function that failed, e.g. the daily limit.
+/// Without one a text with the status code.
+func functionErrorMessage(statusCode: Int, data: Data) -> String {
+    if let answer = try? JSONDecoder().decode(FunctionErrorAnswer.self, from: data),
+        !answer.message.isEmpty
+    {
+        return answer.message
+    }
+    return "The AI function answered with status \(statusCode)."
+}
+
 // MARK: - Client
 
 /// One client for the whole app, made at the first request.
